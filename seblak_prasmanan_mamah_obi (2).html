@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SEBLAK PRASMANAN MAMAH OBI - Order & Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    html, body {
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-orange-50 text-gray-800 pb-28 font-sans">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-wide leading-tight">SEBLAK PRASMANAN MAMAH OBI</h1>
+        <p class="text-xs text-orange-100">Pedas Mantap • Minuman Segar • Delivery Cepat</p>
+      </div>
+      <div class="bg-white/20 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5">
+        <i class="fa-brands fa-whatsapp text-sm"></i>
+        <span>08138071755</span>
+      </div>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="bg-white/10 backdrop-blur-sm border-t border-white/15">
+      <div class="max-w-3xl mx-auto px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar" id="category-tabs">
+        <button onclick="filterCategory('semua')" data-cat="semua" class="cat-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-red-600 shadow-sm transition">Semua</button>
+        <button onclick="filterCategory('seblak')" data-cat="seblak" class="cat-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/20 text-white hover:bg-white/30 transition">Topping Seblak</button>
+        <button onclick="filterCategory('minuman')" data-cat="minuman" class="cat-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/20 text-white hover:bg-white/30 transition">Menu Minuman</button>
+        <button onclick="filterCategory('boba')" data-cat="boba" class="cat-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/20 text-white hover:bg-white/30 transition">Menu Boba</button>
+        <button onclick="filterCategory('cincau')" data-cat="cincau" class="cat-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/20 text-white hover:bg-white/30 transition">Menu Cincau</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-4 space-y-5">
+
+    <!-- Opsi Kuah & Level Pedas (untuk Seblak) -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100 space-y-4">
+      <div>
+        <h2 class="text-sm font-bold text-gray-800 mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-bowl-food text-red-500"></i> Pilihan Kuah Seblak
+        </h2>
+        <div id="kuah-options" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-bold text-gray-800 mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-pepper-hot text-red-600"></i> Level Pedas
+        </h2>
+        <div id="spicy-levels" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Daftar Menu -->
+    <section id="menu-container" class="space-y-5"></section>
+
+    <!-- Keranjang Belanja -->
+    <section id="cart-section" class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa-solid fa-basket-shopping text-red-600"></i> Ringkasan Pesanan
+        </h2>
+        <button onclick="clearCart()" class="text-xs text-red-500 font-semibold hover:underline">Kosongkan</button>
+      </div>
+
+      <div id="cart-items" class="space-y-2 text-sm text-gray-600"></div>
+
+      <div class="mt-4 pt-3 border-t border-dashed border-gray-200 space-y-1.5 text-sm">
+        <div class="flex justify-between">
+          <span class="text-gray-600">Subtotal</span>
+          <span id="subtotal-price" class="font-semibold">Rp 0</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Ongkir (<span id="order-type-label">Delivery</span><span id="distance-label" class="text-xs text-gray-500"></span>)</span>
+          <span id="shipping-price" class="font-semibold">Rp 2.000</span>
+        </div>
+        <div class="flex justify-between text-base font-extrabold text-red-600 pt-1.5 border-t border-gray-100">
+          <span>Total Bayar</span>
+          <span id="total-price">Rp 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Pelanggan & Pengiriman -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100 space-y-3.5">
+      <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+        <i class="fa-solid fa-truck-fast text-orange-500"></i> Tipe Pesanan & Data Pelanggan
+      </h2>
+
+      <!-- Tipe Pesanan -->
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1.5">Pilih Tipe Pesanan</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="order-type-options">
+          <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer transition hover:bg-orange-50">
+            <input type="radio" name="orderType" value="Ambil sendiri" class="accent-red-600" onchange="handleOrderTypeChange(this.value)" />
+            <div class="text-xs">
+              <p class="font-bold text-gray-800">Ambil sendiri</p>
+              <p class="text-gray-500">Ongkir Rp 0</p>
+            </div>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer transition hover:bg-orange-50">
+            <input type="radio" name="orderType" value="Delivery" checked class="accent-red-600" onchange="handleOrderTypeChange(this.value)" />
+            <div class="text-xs">
+              <p class="font-bold text-gray-800">Delivery</p>
+              <p class="text-gray-500">Ongkir Rp 2.000</p>
+            </div>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 border rounded-xl cursor-pointer transition hover:bg-orange-50">
+            <input type="radio" name="orderType" value="Ambil tengah jalan" class="accent-red-600" onchange="handleOrderTypeChange(this.value)" />
+            <div class="text-xs">
+              <p class="font-bold text-gray-800">Ambil tengah jalan</p>
+              <p class="text-gray-500">Ongkir Rp 0</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label for="customer-name" class="block text-xs font-semibold text-gray-600 mb-1">Nama Pemesan *</label>
+        <input id="customer-name" type="text" placeholder="Contoh: Rina / Budi" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-400" />
+      </div>
+
+      <div>
+        <label for="customer-phone" class="block text-xs font-semibold text-gray-600 mb-1">Nomor HP / WhatsApp *</label>
+        <input id="customer-phone" type="tel" placeholder="Contoh: 0812xxxxxxx" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-400" />
+      </div>
+
+      <div id="address-wrapper">
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-semibold text-gray-600">Lokasi Google Maps (Wajib GPS) <span id="address-required-mark">*</span></label>
+          <button type="button" onclick="getLocation()" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-location-crosshairs"></i> Ambil Lokasi Google Maps
+          </button>
+        </div>
+        <div id="maps-location-box" class="w-full px-3 py-2.5 text-xs border border-gray-300 rounded-xl bg-gray-50 text-gray-700 space-y-1">
+          <p id="maps-location-text" class="text-gray-500 italic">Tidak bisa diketik manual. Klik tombol di atas untuk mengambil titik Google Maps.</p>
+          <a id="maps-location-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-blue-600 font-semibold underline break-all"></a>
+        </div>
+        <p id="gps-status" class="text-xs text-gray-500 mt-1 hidden"></p>
+      </div>
+
+      <div>
+        <label for="customer-notes" class="block text-xs font-semibold text-gray-600 mb-1">Catatan Tambahan (Opsional)</label>
+        <input id="customer-notes" type="text" placeholder="Contoh: Kuah jangan terlalu asin, es sedikit" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-400" />
+      </div>
+    </section>
+
+    <!-- Metode Pembayaran -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100 space-y-3">
+      <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+        <i class="fa-solid fa-wallet text-green-600"></i> Metode Pembayaran
+      </h2>
+
+      <div class="grid grid-cols-2 gap-2">
+        <label class="flex flex-col items-center justify-center p-2.5 border rounded-xl cursor-pointer text-xs font-bold text-center hover:bg-orange-50 transition">
+          <input type="radio" name="payment" value="COD" checked onchange="handlePaymentChange(this.value)" class="accent-red-600 mb-1" />
+          <span>COD</span>
+        </label>
+        <label class="flex flex-col items-center justify-center p-2.5 border rounded-xl cursor-pointer text-xs font-bold text-center hover:bg-orange-50 transition">
+          <input type="radio" name="payment" value="QRIS" onchange="handlePaymentChange(this.value)" class="accent-red-600 mb-1" />
+          <span>QRIS</span>
+        </label>
+      </div>
+
+      <!-- Detail QRIS -->
+      <div id="payment-qris" class="hidden bg-gray-50 border border-gray-200 rounded-xl p-4 text-center space-y-2">
+        <p class="text-xs font-bold text-gray-700">Scan QRIS untuk Pembayaran</p>
+        <img src="qris.jpg" alt="QRIS King Tea" class="w-48 max-w-full h-auto mx-auto rounded-lg border border-gray-300 shadow-sm bg-white" onerror="this.classList.add('hidden'); document.getElementById('qris-fallback').classList.remove('hidden');" />
+        <div id="qris-fallback" class="hidden w-44 h-44 mx-auto bg-white border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-400 p-3">
+          <i class="fa-solid fa-qrcode text-5xl mb-1"></i>
+          <span class="text-[11px] font-semibold">Simpan foto QRIS sebagai qris.jpg</span>
+        </div>
+        <p class="text-xs font-bold text-gray-800">King Tea</p>
+        <p class="text-[11px] text-gray-500">NMID: ID1026558337907</p>
+        <p class="text-[11px] text-gray-500">Setelah bayar, kirim bukti pembayaran via WhatsApp.</p>
+      </div>
+
+      <!-- Tombol Utama Kirim WhatsApp -->
+      <button type="button" onclick="sendToWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+        <i class="fa-brands fa-whatsapp text-xl"></i>
+        <span>Pesan via WhatsApp</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Bar (Mobile) -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] text-gray-500">Total (<span id="sticky-qty">0</span> item)</p>
+        <p id="sticky-total" class="text-base font-extrabold text-red-600">Rp 0</p>
+      </div>
+      <button type="button" onclick="sendToWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 text-sm transition">
+        <i class="fa-brands fa-whatsapp text-lg"></i>
+        <span>Pesan via WhatsApp</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-gray-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-[90vw] text-center"></div>
+
+  <script>
+    const OWNER_WA = "628138071755";
+    const DELIVERY_FEE = 2000;
+    const STORAGE_KEY = "seblak_mamah_obi_state_v4";
+
+    const menuData = {
+      seblak: {
+        title: "Topping Seblak",
+        icon: "fa-bowl-hot",
+        items: [
+          { id: "s1", name: "Sosis", price: 1000 },
+          { id: "s2", name: "Baso", price: 1000 },
+          { id: "s3", name: "Telur ayam", price: 3000 },
+          { id: "s4", name: "Telur puyuh", price: 1000 },
+          { id: "s5", name: "Udang", price: 2000 },
+          { id: "s6", name: "Tofu", price: 2000 },
+          { id: "s7", name: "Sawi putih/hijau", price: 1000 },
+          { id: "s8", name: "Jamur inoki", price: 1000 },
+          { id: "s9", name: "Krupuk lida", price: 1000 },
+          { id: "s10", name: "Cumi", price: 2000 },
+          { id: "s11", name: "Kerupuk random", price: 1000 }
+        ]
+      },
+      minuman: {
+        title: "Menu Minuman",
+        icon: "fa-cup-straw",
+        items: [
+          { id: "m1", name: "Es teh poci", price: 3000 },
+          { id: "m2", name: "Pop ice taro", price: 5000 },
+          { id: "m3", name: "Pop ice permen karet", price: 5000 },
+          { id: "m4", name: "Es tea jus", price: 1500 },
+          { id: "m5", name: "Chocolatos", price: 6000 },
+          { id: "m6", name: "Bonteh macha latte", price: 6000 },
+          { id: "m7", name: "Bonteh teh tarik", price: 6000 },
+          { id: "m8", name: "innilo", price: 6000 },
+          { id: "m9", name: "Mountea macha", price: 6000 }
+        ]
+      },
+      boba: {
+        title: "Menu Boba",
+        icon: "fa-glass-water",
+        items: [
+          { id: "b1", name: "Pop ice taro", price: 6000 },
+          { id: "b2", name: "Pop ice permen karet", price: 6000 },
+          { id: "b3", name: "Chocolatos", price: 7000 },
+          { id: "b4", name: "Bonteh macha latte", price: 7000 },
+          { id: "b5", name: "Bonteh teh tarik", price: 7000 },
+          { id: "b6", name: "innilo", price: 7000 },
+          { id: "b7", name: "Mountea macha", price: 7000 }
+        ]
+      },
+      cincau: {
+        title: "Menu Cincau",
+        icon: "fa-cube",
+        items: [
+          { id: "c1", name: "Pop ice taro", price: 6000 },
+          { id: "c2", name: "Pop ice permen karet", price: 6000 },
+          { id: "c3", name: "Chocolatos", price: 7000 },
+          { id: "c4", name: "Bonteh macha latte", price: 7000 },
+          { id: "c5", name: "Bonteh teh tarik", price: 7000 },
+          { id: "c6", name: "innilo", price: 7000 },
+          { id: "c7", name: "Mountea macha", price: 7000 }
+        ]
+      }
+    };
+
+    const kuahList = ["Nyemek", "Berkuah"];
+    const spicyList = [0, 1, 2, 3, 4, 5];
+
+    let state = {
+      cart: {},
+      kuah: "Nyemek",
+      spicy: 1,
+      category: "semua",
+      orderType: "Delivery",
+      payment: "COD",
+      mapsLink: ""
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          if (state.payment !== "COD" && state.payment !== "QRIS") state.payment = "COD";
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function formatRp(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function findItemById(id) {
+      for (const catKey in menuData) {
+        const found = menuData[catKey].items.find(i => i.id === id);
+        if (found) return { ...found, category: catKey };
+      }
+      return null;
+    }
+
+    function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Number((R * c).toFixed(2));
+    }
+
+    function calculateShippingByDistance(km) {
+      if (km === null || km === undefined || Number.isNaN(Number(km))) {
+        return PER_KM_FEE;
+      }
+      const dist = Math.max(0, Number(km));
+      const billedKm = Math.max(1, Math.ceil(dist));
+      return billedKm * PER_KM_FEE;
+    }
+
+    function getShippingFee() {
+      return state.orderType === "Delivery" ? DELIVERY_FEE : 0;
+    }
+
+    function renderMapsLocationBox() {
+      const textEl = document.getElementById("maps-location-text");
+      const linkEl = document.getElementById("maps-location-link");
+      if (!textEl || !linkEl) return;
+
+      if (state.mapsLink) {
+        textEl.className = "text-green-700 font-semibold";
+        textEl.textContent = "Titik Google Maps tersimpan (otomatis GPS)";
+        linkEl.href = state.mapsLink;
+        linkEl.textContent = state.mapsLink;
+        linkEl.classList.remove("hidden");
+      } else {
+        textEl.className = "text-gray-500 italic";
+        textEl.textContent = "Tidak bisa diketik manual. Klik tombol di atas untuk mengambil titik Google Maps.";
+        linkEl.classList.add("hidden");
+      }
+    }
+
+    function renderKuahOptions() {
+      const container = document.getElementById("kuah-options");
+      container.innerHTML = kuahList.map(k => {
+        const active = state.kuah === k;
+        return `<button type="button" onclick="selectKuah('${k}')" class="py-2 px-3 rounded-xl text-xs font-bold border transition ${
+          active ? "bg-red-600 text-white border-red-600 shadow-sm" : "bg-orange-50 text-gray-700 border-orange-200 hover:bg-orange-100"
+        }">${k}</button>`;
+      }).join("");
+    }
+
+    function selectKuah(k) {
+      state.kuah = k;
+      saveState();
+      renderKuahOptions();
+    }
+
+    function renderSpicyLevels() {
+      const container = document.getElementById("spicy-levels");
+      container.innerHTML = spicyList.map(lvl => {
+        const active = state.spicy === lvl;
+        return `<button type="button" onclick="selectSpicy(${lvl})" class="py-2 px-2 rounded-xl text-xs font-bold border transition ${
+          active ? "bg-red-600 text-white border-red-600 shadow-sm" : "bg-orange-50 text-gray-700 border-orange-200 hover:bg-orange-100"
+        }">Level ${lvl}</button>`;
+      }).join("");
+    }
+
+    function selectSpicy(lvl) {
+      state.spicy = lvl;
+      saveState();
+      renderSpicyLevels();
+    }
+
+    function filterCategory(cat) {
+      state.category = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        const isActive = btn.dataset.cat === cat;
+        btn.className = isActive
+          ? "cat-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-red-600 shadow-sm transition"
+          : "cat-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/20 text-white hover:bg-white/30 transition";
+      });
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menu-container");
+      const keys = state.category === "semua" ? Object.keys(menuData) : [state.category];
+
+      container.innerHTML = keys.map(key => {
+        const group = menuData[key];
+        const cards = group.items.map(item => {
+          const qty = state.cart[item.id] || 0;
+          return `
+            <div class="bg-white rounded-xl p-3 shadow-sm border border-orange-100 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-gray-800">${item.name}</h3>
+                <p class="text-xs font-semibold text-red-600">${formatRp(item.price)}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="updateQty('${item.id}', -1)" class="w-8 h-8 rounded-lg bg-orange-100 text-red-600 font-bold text-lg flex items-center justify-center active:scale-95">-</button>
+                <span class="w-5 text-center text-sm font-bold">${qty}</span>
+                <button type="button" onclick="updateQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-red-600 text-white font-bold text-lg flex items-center justify-center active:scale-95">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div>
+            <h2 class="text-base font-extrabold text-gray-800 mb-2.5 flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-red-600 rounded-full inline-block"></span>
+              ${group.title}
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${cards}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateQty(id, delta) {
+      const next = (state.cart[id] || 0) + delta;
+      if (next <= 0) {
+        delete state.cart[id];
+      } else {
+        state.cart[id] = next;
+      }
+      saveState();
+      renderMenu();
+      renderCart();
+    }
+
+    function clearCart() {
+      state.cart = {};
+      saveState();
+      renderMenu();
+      renderCart();
+      showToast("Keranjang dikosongkan.");
+    }
+
+    function renderCart() {
+      const cartContainer = document.getElementById("cart-items");
+      const entries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
+
+      let subtotal = 0;
+      let totalQty = 0;
+
+      if (entries.length === 0) {
+        cartContainer.innerHTML = `<p class="text-xs text-gray-400 italic py-2 text-center">Belum ada item dipilih.</p>`;
+      } else {
+        cartContainer.innerHTML = entries.map(([id, qty]) => {
+          const item = findItemById(id);
+          if (!item) return "";
+          const lineTotal = item.price * qty;
+          subtotal += lineTotal;
+          totalQty += qty;
+          const catLabel = menuData[item.category].title;
+          return `
+            <div class="flex items-center justify-between bg-orange-50/70 px-3 py-2 rounded-lg">
+              <div>
+                <p class="font-bold text-gray-800 text-xs">${item.name} <span class="font-normal text-gray-500">(${catLabel})</span></p>
+                <p class="text-[11px] text-gray-500">${qty} x ${formatRp(item.price)} = <span class="font-semibold text-red-600">${formatRp(lineTotal)}</span></p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="updateQty('${id}', -1)" class="w-6 h-6 rounded bg-white border text-red-600 font-bold text-xs">-</button>
+                <span class="w-4 text-center text-xs font-bold">${qty}</span>
+                <button type="button" onclick="updateQty('${id}', 1)" class="w-6 h-6 rounded bg-red-600 text-white font-bold text-xs">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const shipping = getShippingFee();
+      const total = subtotal > 0 ? subtotal + shipping : 0;
+
+      document.getElementById("subtotal-price").textContent = formatRp(subtotal);
+      document.getElementById("order-type-label").textContent = state.orderType;
+      document.getElementById("distance-label").textContent = "";
+      document.getElementById("shipping-price").textContent = formatRp(shipping);
+      document.getElementById("total-price").textContent = formatRp(total);
+      document.getElementById("sticky-qty").textContent = totalQty;
+      document.getElementById("sticky-total").textContent = formatRp(total);
+    }
+
+    function handleOrderTypeChange(val) {
+      state.orderType = val;
+      const reqMark = document.getElementById("address-required-mark");
+      if (reqMark) {
+        reqMark.textContent = val === "Ambil sendiri" ? "(Opsional)" : "*";
+      }
+      saveState();
+      renderCart();
+    }
+
+    function handlePaymentChange(val) {
+      state.payment = val === "QRIS" ? "QRIS" : "COD";
+      const qrisEl = document.getElementById("payment-qris");
+      if (qrisEl) qrisEl.classList.toggle("hidden", state.payment !== "QRIS");
+      saveState();
+    }
+
+    function getLocation() {
+      const status = document.getElementById("gps-status");
+      status.classList.remove("hidden");
+
+      if (!navigator.geolocation) {
+        status.textContent = "Browser tidak mendukung GPS / Google Maps.";
+        return;
+      }
+
+      status.textContent = "Mengambil koordinat Google Maps...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          state.mapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+          saveState();
+          renderMapsLocationBox();
+          status.textContent = "Lokasi Google Maps berhasil diambil!";
+        },
+        () => {
+          status.textContent = "Gagal mengambil lokasi. Aktifkan izin GPS lalu coba lagi.";
+        }
+      );
+    }
+
+    function sendToWhatsApp() {
+      const entries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
+      if (entries.length === 0) {
+        showToast("Pilih minimal 1 menu terlebih dahulu ya!");
+        return;
+      }
+
+      const name = (document.getElementById("customer-name")?.value || "").trim();
+      const phone = (document.getElementById("customer-phone")?.value || "").trim();
+      const notes = (document.getElementById("customer-notes")?.value || "").trim();
+
+      if (!name || !phone) {
+        showToast("Mohon isi Nama Pemesan dan Nomor HP/WhatsApp.");
+        return;
+      }
+
+      if (state.orderType !== "Ambil sendiri" && !state.mapsLink) {
+        showToast("Mohon ambil lokasi Google Maps terlebih dahulu untuk " + state.orderType + ".");
+        return;
+      }
+
+      const grouped = { seblak: [], minuman: [], boba: [], cincau: [] };
+      let subtotal = 0;
+
+      entries.forEach(([id, qty]) => {
+        const item = findItemById(id);
+        if (!item) return;
+        const lineTotal = item.price * qty;
+        subtotal += lineTotal;
+        grouped[item.category].push(`- ${item.name} (${qty}x) = ${formatRp(lineTotal)}`);
+      });
+
+      const shipping = state.orderType === "Delivery" ? DELIVERY_FEE : 0;
+      const total = subtotal + shipping;
+
+      let msg = `*PESANAN BARU - SEBLAK PRASMANAN MAMAH OBI*\n`;
+      msg += `--------------------------------\n`;
+      msg += `*Tipe Pesanan:* ${state.orderType}\n`;
+      msg += `*Nama:* ${name}\n`;
+      msg += `*No. HP:* ${phone}\n`;
+      if (state.mapsLink) {
+        msg += `*Lokasi Google Maps:* ${state.mapsLink}\n`;
+      }
+      if (notes) msg += `*Catatan:* ${notes}\n`;
+      msg += `*Metode Pembayaran:* ${state.payment}\n\n`;
+
+      if (grouped.seblak.length > 0) {
+        msg += `*Topping Seblak* (Kuah: ${state.kuah}, Pedas: Level ${state.spicy}):\n`;
+        msg += grouped.seblak.join("\n") + "\n\n";
+      }
+      if (grouped.minuman.length > 0) {
+        msg += `*Menu Minuman:*\n`;
+        msg += grouped.minuman.join("\n") + "\n\n";
+      }
+      if (grouped.boba.length > 0) {
+        msg += `*Menu Boba:*\n`;
+        msg += grouped.boba.join("\n") + "\n\n";
+      }
+      if (grouped.cincau.length > 0) {
+        msg += `*Menu Cincau:*\n`;
+        msg += grouped.cincau.join("\n") + "\n\n";
+      }
+
+      msg += `--------------------------------\n`;
+      msg += `*Subtotal:* ${formatRp(subtotal)}\n`;
+      msg += `*Ongkir (${state.orderType}):* ${formatRp(shipping)}\n`;
+      msg += `*TOTAL BAYAR:* *${formatRp(total)}*\n\n`;
+      msg += `Mohon segera diproses ya. Terima kasih!`;
+
+      const waUrl = `https://wa.me/${OWNER_WA}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    // Init
+    loadState();
+    renderKuahOptions();
+    renderSpicyLevels();
+    renderMenu();
+    renderMapsLocationBox();
+    renderCart();
+
+    const savedOrderRadio = document.querySelector(`input[name="orderType"][value="${state.orderType}"]`);
+    if (savedOrderRadio) savedOrderRadio.checked = true;
+    handleOrderTypeChange(state.orderType);
+
+    const savedPayRadio = document.querySelector(`input[name="payment"][value="${state.payment === "QRIS" ? "QRIS" : "COD"}"]`);
+    if (savedPayRadio) savedPayRadio.checked = true;
+    handlePaymentChange(state.payment);
+  </script>
+</body>
+</html>
